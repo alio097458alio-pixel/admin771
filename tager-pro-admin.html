@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الإدارة العليا • TAGER PRO ADMIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#070b14;--card:#0e172a;--in:#131f37;--cy:#00e5ff;--gd:#ffd700;--rd:#ff5252;--gr:#69f0ae;--am:#ffc107;--pp:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:'Cairo',sans-serif}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+input,select,textarea{width:100%;background:var(--in);color:#fff;border:1px solid #ffffff1a;border-radius:12px;padding:11px 14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cy)}
+label{display:block;color:#ffffffb3;font-size:13px;margin:12px 0 6px}
+.b{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--cy);color:#000}
+.b.ghost{background:transparent;color:#ffffff8a}.b.out{background:transparent;border:1px solid var(--rd);color:var(--rd)}
+.b.sm{padding:7px 11px;font-size:12px;border-radius:10px}.b:disabled{opacity:.5}
+.card{background:var(--card);border:1px solid #ffffff1f;border-radius:22px;padding:22px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.g{flex:1;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.stats{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.stat{width:220px;background:var(--card);border-radius:20px;padding:18px;border:1px solid}
+.stat .v{font-size:28px;font-weight:700;margin:8px 0 2px}.stat small{color:#ffffffb3}
+.top{background:var(--card);padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 12px #0008}
+.top h1{font-size:17px;margin:0}.live{font-size:11px;color:var(--gr);border:1px solid var(--gr);background:#69f0ae26;border-radius:8px;padding:2px 8px}
+.tabs{display:flex;overflow-x:auto;background:var(--card);border-top:1px solid #ffffff14}
+.tabs button{background:none;border:0;color:#ffffff8a;padding:12px 18px;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent;font-weight:600}
+.tabs button.on{color:var(--cy);border-color:var(--cy)}
+.tabs.vip button.on{color:var(--gd);border-color:var(--gd)}
+.pane{display:none;padding:24px}.pane.on{display:block}
+.item{background:var(--card);border:1.2px solid #ffffff1f;border-radius:16px;padding:16px;margin-bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;border:1px solid}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-inline-start:6px}
+.pw{background:var(--in);border:1px solid #ffffff1a;border-radius:12px;padding:8px 12px;min-width:210px;display:flex;align-items:center;gap:8px}
+.pw small{color:#ffffff61;font-size:10px;display:block}.pw b{user-select:all;word-break:break-all}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}
+.sw small{display:block;color:#ffffff8a;font-size:12px}
+.sw input{width:44px;height:24px;accent-color:var(--am);flex:none}
+.ov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:50;padding:16px}
+.dlg{background:var(--card);border:1px solid;border-radius:20px;padding:22px;width:100%;max-width:440px}
+.dlg h3{margin:0 0 12px;font-size:16px}.dlg p{color:#ffffffb3;font-size:13px;margin:4px 0}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;color:#000;font-weight:600;z-index:99;display:none;max-width:90vw}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login .card{width:100%;max-width:440px;padding:32px;border-radius:28px;border-color:#00e5ff4d;box-shadow:0 0 36px #00e5ff1f;text-align:center}
+.logo{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#00e5ff,#0077b6)}
+.err{background:#ff52521f;color:#ff5252;border-radius:10px;padding:8px 12px;font-size:12px;margin-top:12px}
+.empty{text-align:center;color:#ffffff61;padding:48px}
+h2.sec{font-size:18px;margin:28px 0 14px}
+.bar{background:#131f37;color:#ffffffb3;font-size:13px;padding:8px 14px;border-radius:10px;margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.bar span:last-child{color:var(--cy);font-size:12px}
+</style>
+</head>
+<body>
+
+<div id="login">
+ <div class="card">
+  <div class="logo">🛡️</div>
+  <div style="font-size:22px;font-weight:700">لوحة الإدارة العليا</div>
+  <div style="color:var(--cy);font-size:11px;letter-spacing:1.2px;margin-bottom:24px">TAGER PRO SUPER ADMIN CONTROL</div>
+  <input id="lph" value="01152800730" placeholder="معرف المشرف / الهاتف">
+  <div style="height:14px"></div>
+  <input id="lpin" type="password" placeholder="الرمز السري الماستر (PIN)">
+  <div id="lerr"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:16px 0"><input id="lrem" type="checkbox" checked style="width:auto"> تذكر الجلسة على هذا الجهاز</label>
+  <button class="b" style="width:100%;height:50px;font-size:15px" onclick="login()">دخول لوحة التحكم</button>
+ </div>
+</div>
+
+<div id="app" style="display:none">
+ <div class="top">
+  <span style="font-size:22px">🛡️</span><h1>لوحة الإدارة العليا • TAGER PRO ADMIN</h1><span class="live">متصل لحظياً</span>
+  <span class="g"></span>
+  <button class="b sm" style="background:#00e5ff26;color:var(--cy)" onclick="exportJson()" title="تصدير نسخة احتياطية">⬇ نسخة احتياطية</button>
+  <button class="b sm out" onclick="logout()">تسجيل خروج</button>
+ </div>
+ <div class="tabs" id="tabs"></div>
+
+ <!-- 0 Overview -->
+ <div class="pane" id="p0"><div class="stats" id="ovStats"></div>
+  <h2 class="sec" style="margin-top:0">الحالة المباشرة للمنظومة والمنصات</h2><div class="cols" id="ovPlat"></div>
+  <h2 class="sec">إجراءات الإدارة السريعة</h2>
+  <div class="cols"><button class="b" style="background:var(--in);color:var(--cy);padding:18px" onclick="exportJson()">☁ تنزيل نسخة احتياطية من قواعد بيانات التجار (JSON)</button>
+  <button class="b" style="background:var(--in);color:var(--gd);padding:18px" onclick="go(5)">⭐ مراجعة طلبات الترقية المعلقة</button></div>
+ </div>
+
+ <!-- 1 Online -->
+ <div class="pane" id="p1"><div class="stats" id="onStats"></div>
+  <div class="card row" style="padding:14px;margin-bottom:18px;border-radius:16px">
+   <input class="g" id="onQ" placeholder="ابحث برقم الهاتف أو اسم المتجر أو نوع الجهاز..." oninput="renderOnline()">
+   <select id="onF" style="width:auto" onchange="renderOnline()"><option value="all">كافة الأجهزة المتصلة</option><option value="pc">أجهزة كمبيوتر فقط</option><option value="android">هواتف أندرويد فقط</option></select>
+  </div><div id="onList"></div></div>
+
+ <!-- 2 Users -->
+ <div class="pane" id="p2">
+  <div class="row" style="margin-bottom:12px"><input class="g" id="uQ" placeholder="بحث فوري بالهاتف، اسم التاجر، أو اسم المحل..." oninput="renderUsers()">
+   <select id="uF" style="width:auto" onchange="renderUsers()"><option value="all">جميع الحسابات</option><option value="active">الحسابات النشطة فقط</option><option value="vip">مشتركي VIP فقط</option><option value="banned">المحظورين فقط</option></select></div>
+  <div class="bar"><span id="uCount"></span><span>كلمات السر تظهر بنصها الحقيقي للإدارة لتسهيل الدعم الفني</span></div>
+  <div id="uList"></div></div>
+
+ <!-- 3 Maintenance -->
+ <div class="pane" id="p3"><div class="cols" id="mCards"></div></div>
+
+ <!-- 4 Updates -->
+ <div class="pane" id="p4"><div class="cols" id="uCards"></div></div>
+
+ <!-- 5 VIP -->
+ <div class="pane" id="p5" style="padding:0">
+  <div class="tabs vip"><button id="vt_pc" class="on" onclick="vipSub='pc';renderVip()">🖥 طلبات الترقية من الكمبيوتر (PC)</button><button id="vt_android" onclick="vipSub='android';renderVip()">📱 طلبات الترقية من الهاتف (Android)</button></div>
+  <div style="padding:24px" id="vList"></div></div>
+
+ <!-- 6 Broadcast -->
+ <div class="pane" id="p6"><div style="max-width:850px">
+  <div class="card" style="border-color:#00e5ff59">
+   <div style="font-size:18px;font-weight:700">📢 مركز إرسال وبث الإشعارات الرسمية</div>
+   <div style="color:#ffffff99;font-size:12px;margin-bottom:18px">يصل الإشعار خارجياً في درج إشعارات الأندرويد والويندوز وداخلياً مع دعم الصور المرفوعة</div>
+   <div class="row"><button class="b g" id="scB" onclick="setScope('broadcast')">بث عام لجميع التجار</button><button class="b g" id="scS" onclick="setScope('single')">إرسال لتاجر محدد برقم الهاتف</button></div>
+   <div id="phWrap" style="display:none"><label style="color:var(--cy)">رقم هاتف التاجر المستهدف (11 رقم)</label><input id="nPh"></div>
+   <label>الأجهزة المستهدفة</label>
+   <select id="nPlat"><option value="all">كافة الأجهزة (هواتف أندرويد + أجهزة كمبيوتر)</option><option value="android">هواتف الأندرويد فقط</option><option value="pc">أجهزة الكمبيوتر فقط</option></select>
+   <label>عنوان الإشعار</label><input id="nTitle" value="تنبيه رسمي من إدارة تاجر برو">
+   <label>نص ورسالة الإشعار *</label><textarea id="nBody" rows="4" placeholder="اكتب نص التنبيه أو الرسالة التي ستصل للتاجر..."></textarea>
+   <div style="background:var(--in);border-radius:16px;padding:16px;margin-top:16px">
+    <b style="font-size:13px">🖼 صورة مرفقة مع الإشعار (اختياري):</b>
+    <div class="row" style="margin-top:10px"><input class="g" id="nImg" placeholder="رابط مباشر للصورة (أو اضغط زر الرفع من جهازك)" oninput="imgPrev()">
+     <button class="b" style="background:var(--gd)" id="upBtn" onclick="$('file').click()">☁ رفع صورة من جهازك</button><input type="file" id="file" accept="image/*" hidden onchange="uploadImg(this.files[0])"></div>
+    <div id="prev"></div></div>
+   <div class="row" style="margin-top:22px"><button class="b g" style="padding:14px" onclick="sendNotif()">إرسال وتعميم الإشعار الآن ➤</button>
+    <button class="b out" style="padding:14px" onclick="clearBroadcast()">مسح الإشعار العام السابق</button></div>
+  </div>
+  <div class="card" style="margin-top:28px"><div style="font-size:17px;font-weight:700">🔒 النسخ الاحتياطي وأمن البيانات</div>
+   <p style="color:#ffffffb3;font-size:13px">يمكنك في أي لحظة حفظ نسخة أرشيفية كاملة من قاعدة بيانات التجار والمنتجات والعمليات بصيغة JSON على جهازك.</p>
+   <button class="b" style="background:#e040fb;color:#fff" onclick="exportJson()">⬇ تحميل الأرشيف الكامل لقاعدة البيانات (JSON)</button></div>
+ </div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBB_yZ_q7UAbM1-uaE-XoAy3g-tuyr14wo",authDomain:"ali1-2ac52.firebaseapp.com",databaseURL:"https://ali1-2ac52-default-rtdb.firebaseio.com",projectId:"ali1-2ac52",storageBucket:"ali1-2ac52.appspot.com",messagingSenderId:"868134603145",appId:"1:868134603145:web:1a636838f18cf01feaf958"});
+const db=firebase.database().ref(),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=30*24*3600*1000,CY='#00e5ff',GD='#ffd700',RD='#ff5252',GR='#69f0ae';
+const OPT=sel=>[[1,'شهر واحد (30 يوم)'],[3,'3 أشهر (90 يوم)'],[6,'6 أشهر (180 يوم)'],[12,'سنة كاملة (365 يوم)'],[1200,'اشتراك مفتوح مدى الحياة (Lifetime)']].map(([v,t])=>`<option value="${v}" ${v==sel?'selected':''}>${t}</option>`).join('');
+const fmt=ms=>ms?new Date(+ms).toLocaleString('ar-EG'):'غير محدد';
+let users={},vipReqs={},upd={},maint={},tab=0,vipSub='pc',scope='broadcast';
+
+function toast(m,err){const t=$('toast');t.textContent=m;t.style.background=err?RD:CY;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3500)}
+function dlg(title,color,body,ok,okc){return new Promise(r=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="dlg" style="border-color:${color}"><h3>${title}</h3>${body}<div class="acts"><button class="b ghost" data-x>إلغاء</button><button class="b" data-k style="background:${okc};color:${okc==RD?'#fff':'#000'}">${ok}</button></div></div>`;document.body.appendChild(o);
+ const done=v=>{o.remove();r(v)};o.querySelector('[data-x]').onclick=()=>done(null);
+ o.querySelector('[data-k]').onclick=()=>{const v={};o.querySelectorAll('[name]').forEach(e=>v[e.name]=e.value);done(v)}})}
+
+/* ---------- Auth ---------- */
+function login(){const p=$('lph').value.trim(),k=$('lpin').value.trim();
+ if((p=='01152800730'||p=='admin')&&(k=='admin777'||k=='01152800730'||k=='777')){if($('lrem').checked)localStorage.setItem('admin_is_authenticated','1');start()}
+ else $('lerr').innerHTML='<div class="err">بيانات الدخول غير صحيحة. يرجى التحقق من رقم الإدارة والرمز السري.</div>'}
+$('lpin').addEventListener('keydown',e=>{if(e.key=='Enter')login()});
+async function logout(){if(await dlg('تسجيل الخروج','#ffffff33','<p>هل تريد تسجيل الخروج من لوحة الإدارة العليا؟</p>','خروج',RD)){localStorage.removeItem('admin_is_authenticated');location.reload()}}
+
+/* ---------- Tabs ---------- */
+function updTabs(){const pend=Object.values(vipReqs).filter(r=>r.status=='pending').length,m=(mA||mP||mW)?'صيانة نشطة':'عادي';
+ const L=['📊 نظرة عامة',`🟢 المتصلين الآن (${onlineUsers().length})`,`👥 المستخدمين وكلمات السر (${Object.keys(users).length})`,`🛠 وضع الصيانة (${m})`,'🔄 بث التحديثات والروابط',`⭐ طلبات VIP (${pend} معلق)`,'📢 إرسال الإشعارات والبث'];
+ $('tabs').innerHTML=L.map((t,i)=>`<button class="${i==tab?'on':''}" onclick="go(${i})">${t}</button>`).join('')}
+function go(i){tab=i;document.querySelectorAll('.pane').forEach((p,j)=>p.classList.toggle('on',j==i));updTabs();render()}
+let mA=false,mP=false,mW=false;
+
+/* ---------- Data ---------- */
+function start(){$('login').style.display='none';$('app').style.display='block';buildForms();go(0);
+ db.child('Alio7').on('value',s=>{const o={},v=s.val();if(v&&typeof v=='object'){for(const k in v){if(k=='system_control'||k=='admin'||typeof v[k]!='object')continue;const u=v[k];u.phone=k;o[k]=u;
+   if(u.vipRequests&&typeof u.vipRequests=='object')for(const id in u.vipRequests){const r=u.vipRequests[id];if(r&&typeof r=='object')vipReqs[id]={...r,id,userPhone:k}}}}
+  users=o;refresh()});
+ db.child('Alio7/admin/vip_requests').on('value',s=>{const v=s.val();if(v&&typeof v=='object')for(const id in v)if(v[id]&&typeof v[id]=='object')vipReqs[id]={...v[id],id};refresh()});
+ db.child('Alio7/system_control/maintenance').on('value',s=>{maint=s.val()||{};['android','pc','website'].forEach(k=>{const d=maint[k]||{};if($('m_'+k)){$('m_'+k).checked=d.active===true;$('mm_'+k).value=d.message||'';$('me_'+k).value=d.expectedEndTime||''}});
+  mA=maint.android?.active===true;mP=maint.pc?.active===true;mW=maint.website?.active===true;mStyle();refresh()});
+ db.child('Alio7/system_control/app_updates').on('value',s=>{upd=s.val()||{};['android','pc'].forEach(k=>{const d=upd[k]||{};if($('u_'+k)){$('u_'+k).checked=d.enabled===true;$('uf_'+k).checked=d.forceUpdate===true;$('uv_'+k).value=d.version||'';$('ul_'+k).value=d.updateUrl||'';$('un_'+k).value=d.notes||''}});refresh()});
+ setInterval(()=>{updTabs();if(tab==0||tab==1)render()},20000)}
+if(localStorage.getItem('admin_is_authenticated'))start();
+function refresh(){updTabs();render()}
+function render(){[renderOverview,renderOnline,renderUsers,()=>{},()=>{},renderVip,()=>{}][tab]()}
+
+function onlineUsers(){const now=Date.now(),l=[];for(const p in users){const u=users[p],pr=u.presence;if(pr&&typeof pr=='object'&&pr.isOnline===true&&now-(+pr.lastSeen||0)<180000){const pf=String(pr.platform||'pc').toLowerCase();
+ l.push({phone:p,shopName:u.shopName||u.name||'بدون اسم',managerName:u.managerName||u.name||'',platform:pf,deviceName:pr.deviceName||(pf=='pc'?'جهاز كمبيوتر':'هاتف محمول'),sessionStart:pr.sessionStart||pr.lastSeen,banned:u.accountStatus=='banned',vip:u.isVIP===true})}}
+ return l.sort((a,b)=>b.sessionStart-a.sessionStart)}
+function dur(s){const ms=+s;if(!ms)return'أقل من دقيقة';const d=Date.now()-ms;if(d<0)return'أقل من دقيقة';const h=Math.floor(d/36e5),m=Math.floor(d/6e4)%60;return h>0?`${h} س و ${m} د`:m>0?`${m} دقيقة`:'أقل من دقيقة'}
+const stat=(t,v,i,c)=>`<div class="stat" style="border-color:${c}4d;box-shadow:0 0 16px ${c}14"><div style="font-size:24px">${i}</div><div class="v" style="color:${c}">${v}</div><small>${t}</small></div>`;
+const tag=(t,c)=>`<span class="tag" style="background:${c}33;color:${c}">${t}</span>`;
+
+/* ---------- Overview ---------- */
+function renderOverview(){let vip=0,ban=0,dev=0;for(const p in users){const u=users[p];if(u.isVIP===true)vip++;if(u.accountStatus=='banned')ban++;if(u.linkedDevices&&typeof u.linkedDevices=='object')dev+=Object.keys(u.linkedDevices).length}
+ const pend=Object.values(vipReqs).filter(r=>r.status=='pending').length;
+ $('ovStats').innerHTML=stat('المتصلين الآن بالبرنامج',onlineUsers().length,'📡','#00e676')+stat('إجمالي التجار المسجلين',Object.keys(users).length,'🏪',CY)+stat('مشتركي باقة VIP الذهبية',vip,'⭐',GD)+stat('طلبات VIP المعلقة',pend,'⏳','#ffab40')+stat('الحسابات المحظورة',ban,'⛔',RD)+stat('الأجهزة المربوطة النشطة',dev,'🔗','#e040fb');
+ const pl=(n,ic,on,c,k)=>`<div class="card" style="border:1.5px solid ${on?'#ffc107':c+'66'}"><div class="row" style="justify-content:space-between"><b>${ic} ${n}</b>${tag(on?'قيد الصيانة':'يعمل بشكل طبيعي',on?'#ffc107':c)}</div><p style="color:#ffffffb3;margin:12px 0 2px">الإصدار المنشور: ${esc(upd[k]?.version||'1.0.4')}</p><p style="color:#ffffffb3;margin:0">التحديث الإلزامي: ${upd[k]?.forceUpdate===true?'مفعل (إلزامي)':'اختياري'}</p></div>`;
+ $('ovPlat').innerHTML=pl('تطبيق الهاتف (Android)','🤖',mA,GR,'android')+pl('نسخة الكمبيوتر (PC)','🖥',mP,CY,'pc')}
+
+/* ---------- Online ---------- */
+function renderOnline(){const all=onlineUsers(),pc=all.filter(u=>u.platform=='pc').length,q=$('onQ').value.trim().toLowerCase(),f=$('onF').value;
+ $('onStats').innerHTML=stat('إجمالي المتصلين الآن',all.length,'📡','#00e676')+stat('متصلين من الكمبيوتر (PC)',pc,'🖥',CY)+stat('متصلين من الأندرويد',all.length-pc,'📱',GR);
+ const l=all.filter(u=>(f!='pc'||u.platform=='pc')&&(f!='android'||u.platform!='pc')&&(!q||[u.phone,u.shopName,u.managerName,u.deviceName].some(x=>String(x).toLowerCase().includes(q))));
+ $('onList').innerHTML=l.length?l.map(u=>{const pc=u.platform=='pc',c=pc?CY:GR;return`<div class="item" style="border-color:${c}59"><div class="ico" style="background:${c}1f;border-color:${c}">${pc?'🖥':'📱'}</div>
+ <div class="g"><b>${esc(u.shopName)} (${esc(u.managerName)})</b>${u.vip?tag('VIP',GD):''}${u.banned?tag('محظور',RD):''}<div style="font-size:12px;margin-top:4px"><span style="color:${CY};font-weight:700;user-select:all">${esc(u.phone)}</span> &nbsp; <span style="color:#ffffff99">الجهاز: ${esc(u.deviceName)}</span></div></div>
+ ${tag(pc?'كمبيوتر':'أندرويد',c)}<span style="background:#fff;color:#b36b00;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700">⏱ متصل منذ: ${dur(u.sessionStart)}</span>
+ <button class="b sm" style="background:none;color:${CY}" title="إرسال إشعار مباشر" data-p="${esc(u.phone)}" onclick="notifyUser(this.dataset.p)">➤</button>
+ <button class="b sm" style="background:none;color:${u.banned?GR:RD}" data-p="${esc(u.phone)}" data-b="${u.banned?1:0}" onclick="banUser(this.dataset.p,this.dataset.b=='1')">${u.banned?'✔ فك الحظر':'⛔ حظر فوري'}</button></div>`}).join('')
+ :`<div class="empty"><div style="font-size:56px">📵</div>${all.length?'لا توجد نتائج مطابقة لبحثك في قائمة المتصلين':'لا يوجد مستخدمين متصلين بالبرنامج في هذه اللحظة'}</div>`}
+function notifyUser(p){setScope('single');$('nPh').value=p;go(6)}
+
+/* ---------- Users ---------- */
+function renderUsers(){if(!$('uQ'))return;const q=$('uQ').value.trim().toLowerCase(),f=$('uF').value;
+ const l=Object.entries(users).filter(([p,u])=>{if(q&&!(p.includes(q)||String(u.shopName||'').toLowerCase().includes(q)||String(u.name||u.ownerName||'').toLowerCase().includes(q)))return false;
+  return f=='vip'?u.isVIP===true:f=='banned'?u.accountStatus=='banned':f=='active'?u.accountStatus!='banned':true});
+ $('uCount').textContent=`المعروض: ${l.length} من إجمالي ${Object.keys(users).length} تاجر`;
+ $('uList').innerHTML=l.map(([p,u])=>{const ban=u.accountStatus=='banned',vip=u.isVIP===true,pw=u.password==null?'':String(u.password),ex=+u.vipExpiry||0,c=ban?RD:vip?GD:CY;
+ return`<div class="item" style="border-color:${ban?RD+'80':vip?GD+'66':'#ffffff1f'}"><div class="ico" style="background:${c}26;border-color:${c}">${ban?'⛔':vip?'⭐':'🏪'}</div>
+ <div class="g" style="flex:3;min-width:200px"><b>${esc(u.shopName||'بدون متجر')}</b>${vip?tag('VIP ذهبي',GD):''}${ban?tag('محظور',RD):''}<div style="color:#ffffffb3;font-size:13px;margin-top:4px">المالك: ${esc(u.name||u.ownerName||'تاجر')} • الهاتف: ${esc(p)}</div>${vip&&ex?`<div style="color:${GD};font-size:11px">ينتهي VIP في: ${fmt(ex)}</div>`:''}</div>
+ <div class="pw g"><span style="color:${GD}">🔑</span><div class="g"><small>كلمة السر الحقيقية:</small><b>${pw?esc(pw):'(بدون كلمة سر)'}</b></div>
+  <button class="b sm" style="background:none;color:${CY}" data-pw="${esc(pw)}" onclick="copyPw(this.dataset.pw)">📋</button>
+  <button class="b sm" style="background:none;color:#ffffffb3" data-p="${esc(p)}" data-pw="${esc(pw)}" onclick="editPw(this.dataset.p,this.dataset.pw)">✎</button></div>
+ <button class="b sm" style="background:#ffd70026;color:${GD};border:1px solid ${GD}" data-p="${esc(p)}" data-e="${ex}" onclick="upgradeVip(this.dataset.p,+this.dataset.e)">⭐ ترقية VIP</button>
+ <button class="b sm" style="background:${ban?GR:RD}26;color:${ban?GR:RD};border:1px solid ${ban?GR:RD}" data-p="${esc(p)}" data-b="${ban?1:0}" onclick="banUser(this.dataset.p,this.dataset.b=='1')">${ban?'فك الحظر':'حظر الحساب'}</button></div>`}).join('')||'<div class="empty">لا توجد نتائج</div>'}
+function copyPw(pw){navigator.clipboard.writeText(pw).then(()=>toast('تم نسخ كلمة سر الحساب: '+pw))}
+async function banUser(p,isBanned){
+ if(!isBanned){const r=await dlg('⛔ تأكيد حظر الحساب',RD,`<p>هل أنت متأكد من حظر الحساب ${esc(p)}؟ سيتم إخراج المستخدم فوراً ومنعه من الدخول.</p><label>سبب الحظر الموجه للمستخدم</label><textarea name="r" rows="2">تم حظر وتجميد الحساب من قِبل الإدارة لمخالفة الشروط.</textarea>`,'تأكيد الحظر الفوري',RD);
+  if(r){await db.child(`Alio7/${p}`).update({accountStatus:'banned',banReason:r.r.trim()});toast(`تم حظر الحساب ${p} بنجاح.`)}}
+ else{await db.child(`Alio7/${p}`).update({accountStatus:'active',banReason:null});toast(`تم فك الحظر عن الحساب ${p} وإعادته للعمل.`)}}
+async function editPw(p,cur){const r=await dlg('🔑 تعديل كلمة سر الحساب: '+esc(p),CY,`<p>يمكنك تعيين كلمة سر جديدة مباشرة للمستخدم لحل مشاكل الدخول:</p><label>كلمة السر الجديدة</label><input name="pw" value="${esc(cur)}">`,'حفظ كلمة السر',CY);
+ if(r&&r.pw.trim()){await db.child(`Alio7/${p}/password`).set(r.pw.trim());toast(`تم تحديث كلمة سر الحساب ${p} بنجاح!`)}}
+async function upgradeVip(p,ex){const r=await dlg('⭐ ترقية VIP للحساب: '+esc(p),GD,`<p>حدد مدة الاشتراك المراد إضافتها أو تفعيلها للمتجر:</p><label>مدة الاشتراك</label><select name="m">${OPT(1)}</select>`,'تأكيد التفعيل',GD);
+ if(r){const now=Date.now(),base=ex>now?ex:now;await db.child(`Alio7/${p}`).update({isVIP:true,vipExpiry:base+(+r.m)*MON});toast(`تم تفعيل وترقية باقة VIP للحساب ${p} بنجاح!`)}}
+
+/* ---------- Maintenance & Updates forms ---------- */
+function buildForms(){
+ const M=[['android','🤖 صيانة تطبيق الأندرويد (Android)','للأندرويد','عند التفعيل، تظهر شاشة الصيانة على هواتف المستخدمين وتمنع استخدام التطبيق','التطبيق قيد الصيانة الدورية لتطوير الخوادم، يرجى المحاولة لاحقاً...','مثال: اليوم الساعة 10:00 مساءً','أندرويد',CY],
+  ['pc','🖥 صيانة نسخة الكمبيوتر (PC)','للكمبيوتر','منفصل تماماً عن الهاتف؛ يتحكم فقط في حواسب المستخدمين','نسخة الكمبيوتر قيد الترقية والصيانة...','مثال: غداً الساعة 8:00 صباحاً','الكمبيوتر',CY],
+  ['website','🌐 صيانة الموقع الرسمي (Website)','للموقع','عند التفعيل، يتحول الموقع لشاشة الصيانة ويتوقف التسجيل والتحميل مؤقتاً','الموقع الرسمي قيد التحديث والصيانة الدورية لتطوير الخوادم...','مثال: خلال ساعتين','الموقع',CY]];
+ $('mCards').innerHTML=M.map(([k,t,a,sub,ph,ph2,sv])=>`<div class="card" id="mc_${k}"><b style="font-size:17px">${t}</b>
+  <div class="sw"><div><b>تفعيل وضع الصيانة ${a}</b><small>${sub}</small></div><input type="checkbox" id="m_${k}" onchange="mStyle()"></div><hr style="border:0;border-top:1px solid #ffffff1f">
+  <label>رسالة الصيانة الموجهة للمستخدمين:</label><textarea id="mm_${k}" rows="3" placeholder="${ph}"></textarea>
+  <label>الموعد المتوقع لانتهاء الصيانة (اختياري):</label><input id="me_${k}" placeholder="${ph2}">
+  <button class="b" id="mb_${k}" style="width:100%;height:46px;margin-top:20px" onclick="saveMaint('${k}','${sv}')">💾 حفظ وتطبيق إعدادات ${sv}</button></div>`).join('');
+ const U=[['android','🤖 تحديث تطبيق الهاتف (Android APK)','في التطبيق','سيظهر للمستخدم نافذة منبثقة بمجرد فتح التطبيق تدعوه للتحديث','يمنع المستخدم من إغلاق النافذة أو استخدام التطبيق دون التحديث','رقم الإصدار الجديد:','رابط تحميل ملف الـ APK المباشر:','https://example.com/TagerPro.apk','تحسينات في سرعة الطباعة، وإضافة تقارير جديدة ومميزات حصرية...','الأندرويد'],
+  ['pc','🖥 تحديث نسخة الكمبيوتر (PC Version)','في الكمبيوتر','سيظهر للمستخدم على الحاسوب إشعار بالتحديث مع زر التحميل المباشر','يمنع متابعة البيع على الحاسوب حتى تحميل وتثبيت النسخة الجديدة','رقم الإصدار الجديد للكمبيوتر:','رابط تحميل ملف البرنامج (EXE أو رابط التحديث):','https://example.com/TagerPro_PC_Update.zip','تحديثات أمان جديدة ودعم موسع لطابعات البلوتوث والـ USB...','الكمبيوتر']];
+ $('uCards').innerHTML=U.map(([k,t,a,s1,s2,l1,l2,ph,ph3,sv])=>`<div class="card"><b style="font-size:17px">${t}</b>
+  <div class="sw"><div><b>تفعيل إشعار التحديث ${a}</b><small>${s1}</small></div><input type="checkbox" id="u_${k}" style="accent-color:${CY}"></div>
+  <div class="sw"><div><b style="color:${RD}">تحديث إلزامي (Force Update)</b><small>${s2}</small></div><input type="checkbox" id="uf_${k}" style="accent-color:${RD}"></div><hr style="border:0;border-top:1px solid #ffffff1f">
+  <label>${l1}</label><input id="uv_${k}" placeholder="مثال: 2.1.0"><label>${l2}</label><input id="ul_${k}" placeholder="${ph}" dir="ltr">
+  <label>ملاحظات التحديث ${k=='pc'?'لنسخة الكمبيوتر':'والمميزات الجديدة'}:</label><textarea id="un_${k}" rows="3" placeholder="${ph3}"></textarea>
+  <button class="b" style="width:100%;height:46px;margin-top:20px" onclick="saveUpd('${k}','${sv}')">📣 بث وتعميم تحديث ${sv}</button></div>`).join('')}
+function mStyle(){['android','pc','website'].forEach(k=>{const on=$('m_'+k).checked;$('mc_'+k).style.borderColor=on?'#ffc107':'#ffffff1f';$('mb_'+k).style.background=on?'#ffc107':k=='website'?'#a78bfa':CY})}
+async function saveMaint(k,n){try{await db.child('Alio7/system_control/maintenance/'+k).set({active:$('m_'+k).checked,message:$('mm_'+k).value.trim(),expectedEndTime:$('me_'+k).value.trim(),updatedAt:Date.now()});toast(`تم حفظ وتطبيق إعدادات صيانة ${n} بنجاح!`)}catch(e){toast('خطأ أثناء حفظ الصيانة: '+e,1)}}
+async function saveUpd(k,n){try{await db.child('Alio7/system_control/app_updates/'+k).set({enabled:$('u_'+k).checked,version:$('uv_'+k).value.trim(),updateUrl:$('ul_'+k).value.trim(),notes:$('un_'+k).value.trim(),forceUpdate:$('uf_'+k).checked,updatedAt:Date.now()});toast(`تم بث ونشر تحديث ${n} لجميع المستخدمين!`)}catch(e){toast('خطأ أثناء بث التحديث: '+e,1)}}
+
+/* ---------- VIP requests ---------- */
+function renderVip(){['pc','android'].forEach(k=>$('vt_'+k).classList.toggle('on',k==vipSub));
+ const l=Object.values(vipReqs).filter(r=>{const p=String(r.platform||'').toLowerCase();return vipSub=='pc'?p=='pc':p!='pc'}).sort((a,b)=>(b.requestTime||0)-(a.requestTime||0));
+ $('vList').innerHTML=l.length?l.map(r=>{const st=r.status||'pending',pe=st=='pending',ap=st=='approved',c=pe?'#ffc107':ap?GR:RD;
+ return`<div class="item" style="border:1.5px solid ${c}66;padding:20px"><div class="ico" style="background:${c}26;border-color:${c};width:52px;height:52px">${pe?'⏳':ap?'✅':'❌'}</div>
+ <div class="g"><div><b style="font-size:16px">${esc(r.shopName||'متجر')} • ${esc(r.userName||'')}</b> <span class="tag" style="background:#ffd70026;color:${GD}">المبلغ: ${esc(r.price??0)} ج.م • المدة: ${esc(r.months??1)} شهر</span></div>
+  <div style="color:#ffffffb3;font-size:13px;margin-top:6px">رقم الحساب: ${esc(r.userPhone)} • اسم المحوّل: ${esc(r.transferName)} • هاتف التحويل: ${esc(r.transferPhone)}</div><div style="color:#ffffff61;font-size:11px;margin-top:4px">تاريخ الطلب: ${fmt(r.requestTime)}</div></div>
+ ${pe?`<button class="b" style="background:${GD}" data-id="${esc(r.id)}" onclick="approveVip(this.dataset.id)">✔ قبول وتفعيل VIP</button><button class="b out" data-id="${esc(r.id)}" onclick="rejectVip(this.dataset.id)">✖ رفض</button>`
+ :`<span class="tag" style="background:${c}26;color:${c};border:1px solid ${c};padding:6px 14px;font-size:13px">${ap?'تم القبول والتفعيل':'تم الرفض'}</span>`}</div>`}).join('')
+ :`<div class="empty"><div style="font-size:56px">${vipSub=='pc'?'🖥':'📱'}</div>${vipSub=='pc'?'لا توجد طلبات ترقية واردة من أجهزة الكمبيوتر حالياً':'لا توجد طلبات ترقية واردة من هواتف الأندرويد حالياً'}</div>`}
+async function approveVip(id){const r=vipReqs[id];if(!r)return;const p=String(r.userPhone||''),rm=+r.months||1;
+ const d=await dlg('✅ قبول وتفعيل طلب VIP',GD,`<p style="color:#fff;font-weight:700">المستخدم: ${esc(r.userName)} (${esc(p)})</p><p>المتجر: ${esc(r.shopName||'')}</p><p>المحول: ${esc(r.transferName)} - هاتف التحويل: ${esc(r.transferPhone)}</p><p style="color:${GD};font-weight:700">المبلغ: ${esc(r.price)} ج.م</p><hr style="border:0;border-top:1px solid #ffffff3d"><p>تأكيد مدة التفعيل الممنوحة:</p><select name="m">${OPT(rm)}</select>`,'قبول وتفعيل الآن',GD);
+ if(!d||!p)return;const snap=await db.child('Alio7/'+p).get(),u=snap.val()||{};let base=Date.now();const ex=+u.vipExpiry;if(ex&&ex>base)base=ex;const t=Date.now(),o={};
+ o[`${p}/isVIP`]=true;o[`${p}/vipExpiry`]=base+(+d.m)*MON;
+ if(id){o[`${p}/vipRequests/${id}/status`]='approved';o[`${p}/vipRequests/${id}/approvedAt`]=t;o[`admin/vip_requests/${id}/status`]='approved';o[`admin/vip_requests/${id}/approvedAt`]=t}
+ await db.child('Alio7').update(o);vipReqs[id].status='approved';refresh();toast('تم قبول وتفعيل اشتراك VIP للمستخدم بنجاح!')}
+async function rejectVip(id){const r=vipReqs[id];if(!r)return;const p=String(r.userPhone||'');
+ const d=await dlg('❌ رفض طلب VIP',RD,`<p>المستخدم: ${esc(r.userName)} (${esc(p)})</p><label>سبب الرفض الموجه للمستخدم</label><textarea name="r" rows="2">لم يتم استلام الحوالة المالية بنجاح أو البيانات غير مطابقة.</textarea>`,'تأكيد الرفض',RD);
+ if(!d)return;const why=d.r.trim(),o={};o[`admin/vip_requests/${id}/status`]='rejected';o[`admin/vip_requests/${id}/rejectReason`]=why;
+ if(p){o[`${p}/vipRequests/${id}/status`]='rejected';o[`${p}/vipRequests/${id}/rejectReason`]=why}
+ await db.child('Alio7').update(o);vipReqs[id].status='rejected';refresh();toast('تم رفض الطلب بنجاح وتحديث الحالة.')}
+
+/* ---------- Notifications ---------- */
+function setScope(s){scope=s;$('phWrap').style.display=s=='single'?'block':'none';
+ [['scB','broadcast'],['scS','single']].forEach(([i,k])=>{const on=s==k;$(i).style.cssText=`background:${on?'#00e5ff26':'var(--in)'};color:${on?CY:'#ffffffb3'};border:1.5px solid ${on?CY:'#ffffff1f'}`})}
+setScope('broadcast');
+function imgPrev(){const u=$('nImg').value.trim();$('prev').innerHTML=u?`<div class="row" style="margin-top:14px"><img src="${esc(u)}" style="height:80px;width:120px;object-fit:cover;border-radius:12px" onerror="this.outerHTML='<div style=&quot;color:#ff5252;font-size:11px&quot;>تعذر تحميل المعاينة</div>'"><button class="b out sm" onclick="$('nImg').value='';imgPrev()">🗑 حذف الصورة</button></div>`:''}
+function uploadImg(f){if(!f)return;const rd=new FileReader();rd.onload=async()=>{const b=$('upBtn');b.disabled=true;b.textContent='جاري الرفع...';
+ try{const r=await fetch('https://api.cloudinary.com/v1_1/dszpc3nc7/image/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({upload_preset:'myupload',file:rd.result})});
+  if(r.ok){$('nImg').value=(await r.json()).secure_url;imgPrev();toast('تم رفع الصورة بنجاح على السيرفر وتوليد الرابط المباشر!')}else toast('فشل رفع الصورة إلى السيرفر',1)}
+ catch(e){toast('خطأ أثناء رفع الصورة: '+e,1)}b.disabled=false;b.textContent='☁ رفع صورة من جهازك';$('file').value=''};rd.readAsDataURL(f)}
+async function sendNotif(){const title=$('nTitle').value.trim(),body=$('nBody').value.trim(),img=$('nImg').value.trim();
+ if(!body)return toast('يرجى كتابة نص الإشعار أولاً',1);
+ const d={title:title||'تاجر برو - TAGER PRO',body,imageUrl:img,targetPlatform:$('nPlat').value,createdAt:Date.now()};
+ try{if(scope=='single'){const p=$('nPh').value.trim();if(!p)return toast('يرجى كتابة أو تحديد رقم هاتف التاجر المستهدف',1);
+   await db.child(`Alio7/${p}/notifications/NOTIF_${Date.now()}`).set(d);toast(`تم إرسال الإشعار بنجاح إلى التاجر (${p})`)}
+  else{await db.child(`Alio7/system_control/notifications/BCAST_${Date.now()}`).set(d);
+   await db.child('Alio7/system_control/broadcast_message').set({text:body,title,imageUrl:img,time:Date.now()});toast('تم بث وتعميم الإشعار بنجاح لجميع المستخدمين!')}
+  $('nBody').value='';$('nImg').value='';imgPrev()}catch(e){toast('خطأ أثناء إرسال الإشعار: '+e,1)}}
+async function clearBroadcast(){await db.child('Alio7/system_control/broadcast_message').remove();await db.child('Alio7/system_control/notifications').remove();toast('تم مسح وأرشفة الإشعارات العامة.')}
+
+/* ---------- Export ---------- */
+function exportJson(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(users,null,2)],{type:'application/json'}));a.download=`tager_pro_merchants_backup_${Date.now()}.json`;a.click();URL.revokeObjectURL(a.href);toast('تم تصدير النسخة الاحتياطية لبيانات التجار بنجاح!')}catch(e){toast('فشل تصدير البيانات: '+e,1)}}
+</script>
+</body>
+</html>
